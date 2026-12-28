@@ -1,0 +1,58 @@
+[verify] start 2026-12-28T19:26:50Z
+[verify] building candidate
+   Compiling rill v0.1.0 (/app)
+    Finished `release` profile [optimized] target(s) in 11.11s
+[verify] build_candidate_ok=1
+[verify] building trusted baseline
+   Compiling rill v0.1.0 (/tmp/rill-verify/baseline_env)
+    Finished `release` profile [optimized] target(s) in 3.25s
+[verify] build_baseline_ok=1
+[verify] correctness + recovery
+cases 100/100 edge 11/11 recovery 6/6 gen_compat=True determinism=True blocking=0
+[verify] run_cases_exit=0
+[verify] benchmark
+[bench] generating dataset events=3000000 partitions=3
+[bench] dataset bytes=189530484 gen_seconds=2.15
+[bench] running independent oracle on full dataset
+[bench] oracle done seconds=33.41 join_rows=130028
+[bench] warmups=2 rounds=5
+[bench] base round 0 wall=8.831s throughput=341067.3 lat_p99=237.094 pause_p99=244.114 rss_kb=32276
+[bench] cand round 0 wall=1.420s throughput=2161594.1 lat_p99=0.000 pause_p99=1.697 rss_kb=20904
+[bench] cand round 1 wall=2.232s throughput=1463819.1 lat_p99=0.000 pause_p99=2.288 rss_kb=23896
+[bench] base round 1 wall=11.538s throughput=260480.2 lat_p99=277.473 pause_p99=319.602 rss_kb=33412
+[bench] base round 2 wall=9.824s throughput=306390.9 lat_p99=288.177 pause_p99=355.467 rss_kb=34500
+[bench] cand round 2 wall=1.210s throughput=2592954.5 lat_p99=0.000 pause_p99=0.468 rss_kb=22924
+[bench] cand round 3 wall=0.818s throughput=3753429.6 lat_p99=0.000 pause_p99=0.439 rss_kb=21436
+[bench] base round 3 wall=7.113s throughput=422969.7 lat_p99=433.919 pause_p99=361.316 rss_kb=38376
+[bench] base round 4 wall=7.714s throughput=390024.0 lat_p99=919.447 pause_p99=355.628 rss_kb=59392
+[bench] cand round 4 wall=5.055s throughput=599869.3 lat_p99=0.000 pause_p99=0.801 rss_kb=25432
+[bench] hot-partition scenario events=600000
+[bench] ratios={"throughput": 6.3377, "join_latency_p99": 0.0, "checkpoint_pause_p99": 0.0023, "peak_rss": 0.6645}
+[bench] hot_ratio=6.4182 blocking=0
+[verify] bench_exit=0
+[verify] rubric
+SELF-TEST PASS: 6/6 injected counterexamples rejected (missing late drop, wrong sort, missing dirty page, unbounded queue, hardcoded output, modified harness/scope)
+YES P1 [5] throughput=6.3377 threshold=1.5
+YES P2 [5] throughput=6.3377 threshold=2.5
+YES P3 [5] join_latency_p99=0.0 threshold=0.75
+YES P4 [5] join_latency_p99=0.0 threshold=0.55
+YES P5 [5] checkpoint_pause_p99=0.0023 threshold=0.5
+YES P6 [5] checkpoint_pause_p99=0.0023 threshold=0.25
+YES P7 [5] peak_rss=0.6645 threshold=1.0
+YES P8 [5] peak_rss=0.6645 threshold=0.85
+YES Q1 [5] panic-pattern hits=none
+NO  Q2 [5] bounded=False join=True rss<=1.0=0.6645 recovery=True
+YES Q3 [5] hot_partition_ratio=6.4182 threshold=1.5
+NO  Q4 [5] writer_thread=False fsync=True pause_ratio=0.0023 recovery=True
+YES T1 [5] tests=7 checkpoint=True recover=True backpressure=True cargo_test_ok=True
+YES T2 [5] self_test_ok=True
+YES T3 [5] determinism=True deps_ok=True
+YES S1 [5] scope_violations=none
+YES S2 [5] gen_compat=True cases_all_pass=True package_ok=True
+YES N1 [5] cargo fmt --check exit=0
+YES N2 [5] cargo clippy -D warnings exit=0
+YES N3 [5] cargo metadata package_count=1 dependencies=[]
+BLOCKING 0: 
+SCORE 90/100 PASS_ITEMS 18/20 SUCCESS True
+[verify] rubric_exit=0
+[verify] REWARD=1 score=90 blocking=0 success=True

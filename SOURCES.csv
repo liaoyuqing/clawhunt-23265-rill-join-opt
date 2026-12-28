@@ -1,0 +1,14 @@
+item,type,author,created,origin,license,evidence
+rill baseline engine (src/engine.rs),original code,Halcyon,2026-12-28,written for this task,MIT,environment/src/engine.rs
+rill event generator (src/gen.rs),original code,Halcyon,2026-12-28,splitmix64 PRNG draws from seed; no external data,MIT,environment/src/gen.rs
+rill CLI (src/main.rs),original code,Halcyon,2026-12-28,written for this task,MIT,environment/src/main.rs
+rill reference engine (solution/ref/engine.rs),original code,Halcyon,2026-12-28,written for this task,MIT,solution/ref/engine.rs
+reference integration tests (solution/ref/tests/engine_tests.rs),original code,Halcyon,2026-12-28,written for this task,MIT,solution/ref/tests/engine_tests.rs
+independent oracle (tests/oracle.py),original code,Halcyon,2026-12-28,implemented from the written specification,MIT,tests/oracle.py
+verifier scripts (tests/run_cases.py tests/bench.py tests/rubric_check.py tests/test.sh),original code,Halcyon,2026-12-28,written for this task,MIT,tests/
+task statement and metadata (instruction.md task.toml environment/Dockerfile README.md),original text,Halcyon,2026-12-28,written for this task,MIT,task.toml instruction.md
+synthetic benchmark streams,generated data,Halcyon,2026-12-28,deterministic seeds 424242 and 424243 and case seeds 1-100 and 501-506; no real records,MIT (data),tests/oracle.py tests/bench.py tests/run_cases.py
+Rust toolchain and cargo 1.85,upstream toolchain,Rust Project Contributors,2025,toolchain in rust:1.85-bookworm; used at build/test time,MIT OR Apache-2.0,https://www.rust-lang.org/policies/licenses https://github.com/rust-lang/rust/blob/master/LICENSE-MIT https://github.com/rust-lang/rust/blob/master/LICENSE-APACHE
+Debian bookworm base userland,upstream distribution,Debian Project,2023,base of the official Rust Docker image; used at build/test time,DFSG (various free licenses),https://www.debian.org/legal/licenses/ https://hub.docker.com/_/rust
+Python 3.11 interpreter,upstream runtime,Python Software Foundation,2023,used by verifier scripts inside the image,PSF-2.0,https://docs.python.org/3/license.html
+Model attempt output (attempts/deepseek/),model-generated text and patch,DeepSeek V4.1 Flash via DSH subagent,2026-12-28,independent attempt on a copy of the baseline only,MIT,attempts/deepseek/model-report.md

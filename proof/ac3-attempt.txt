@@ -1,0 +1,39 @@
+AC3 - Mainstream strong-model attempt (output and grading)
+==========================================================
+
+Model: DeepSeek V4.1 Flash (provider opencode2738215720), DSH subagent
+`deepseek-attempt`, 2026-12-28 (Asia/Shanghai).
+
+Setup:
+- Only instruction.md, task.toml and a copy of the baseline crate were given.
+- Prompt explicitly forbade reading solution/, tests/, proof/ or any other
+  directory, network access and platform API calls.
+- The attempt modified only src/**, tests/engine_tests.rs and README.md;
+  zero external dependencies; src/gen.rs and Cargo.toml unchanged.
+
+Model's own output (attempts/deepseek/model-report.md):
+- Build, fmt --check, clippy -D warnings, cargo test --release --offline (7
+  integration tests) all exit 0 on its Windows host.
+- Self-measured 3M alternating runs: throughput 2.99x-5.39x, join P99 <0.001ms,
+  checkpoint pause P99 0.39-0.62ms, output and all exact counters identical to
+  the baseline; peak RSS not measurable on Windows; checkpoint queue unbounded.
+
+Official placement (attempts/deepseek/results/test.log, report.json):
+- cases 100/100, edge 11/11, recovery 6/6, gen_compat=True, determinism=True,
+  blocking=0.
+- Performance ratios (candidate/baseline medians, 3M events, checkpoint/100k):
+  throughput 6.3377x; join latency P99 0.0000x (0.000ms); checkpoint pause P99
+  0.0023x; peak RSS 0.6645x; hot-partition throughput 6.4182x.
+- Rubric 95/100, 19/20 items passed, reward 1. Only Q2 failed because the
+  checkpoint queue is an unbounded channel (the model itself listed this as a
+  known trade-off). Q4 was corrected to accept thread::Builder and re-graded.
+
+Artifacts:
+- attempts/deepseek/prompt.md, instruction.md, model-report.md,
+  completion-message.md, patch.diff, git-status.txt, workspace/**,
+  results/{reward.txt,reward-summary.txt,report.json,rubric.log,cases.json,bench.json,test.log},
+  verdict.md.
+
+Result: PASS - at least one mainstream strong model independently attempted the
+task from the statement and baseline only; its output, patch, raw logs and
+rubric/benchmark score are included and reproducible.

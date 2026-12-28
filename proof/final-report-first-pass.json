@@ -1,0 +1,233 @@
+{
+ "score": 100,
+ "max_score": 100,
+ "blocking": [],
+ "success": true,
+ "items": [
+  {
+   "id": "P1",
+   "dimension": "性能",
+   "name": "吞吐 ≥ 1.5× 基线",
+   "points": 5,
+   "passed": true,
+   "criterion": "5 轮交错基准中位吞吐比 ≥ 1.5",
+   "counterexample": "仅靠合并解析到 1.2×",
+   "evidence": "throughput=2.7664 threshold=1.5"
+  },
+  {
+   "id": "P2",
+   "dimension": "性能",
+   "name": "吞吐 ≥ 2.5× 基线",
+   "points": 5,
+   "passed": true,
+   "criterion": "5 轮交错基准中位吞吐比 ≥ 2.5",
+   "counterexample": "单线程解析加速但连接状态仍全局加锁",
+   "evidence": "throughput=2.7664 threshold=2.5"
+  },
+  {
+   "id": "P3",
+   "dimension": "性能",
+   "name": "连接 P99 延迟 ≤ 0.75× 基线",
+   "points": 5,
+   "passed": true,
+   "criterion": "事件从解析到写入连接状态的分位 P99 比值 ≤ 0.75",
+   "counterexample": "无界队列导致 P99 不降",
+   "evidence": "join_latency_p99=0.0084 threshold=0.75"
+  },
+  {
+   "id": "P4",
+   "dimension": "性能",
+   "name": "连接 P99 延迟 ≤ 0.55× 基线",
+   "points": 5,
+   "passed": true,
+   "criterion": "上述比值 ≤ 0.55",
+   "counterexample": "吞吐提升但读端无背压、队列堆积",
+   "evidence": "join_latency_p99=0.0084 threshold=0.55"
+  },
+  {
+   "id": "P5",
+   "dimension": "性能",
+   "name": "检查点停顿 P99 ≤ 0.50× 基线",
+   "points": 5,
+   "passed": true,
+   "criterion": "检查点屏障停顿 P99 比值 ≤ 0.50",
+   "counterexample": "检查点仍克隆全表",
+   "evidence": "checkpoint_pause_p99=0.0035 threshold=0.5"
+  },
+  {
+   "id": "P6",
+   "dimension": "性能",
+   "name": "检查点停顿 P99 ≤ 0.25× 基线",
+   "points": 5,
+   "passed": true,
+   "criterion": "检查点屏障停顿 P99 比值 ≤ 0.25",
+   "counterexample": "仅压缩序列化格式但仍在工作线程同步 fsync",
+   "evidence": "checkpoint_pause_p99=0.0035 threshold=0.25"
+  },
+  {
+   "id": "P7",
+   "dimension": "性能",
+   "name": "峰值 RSS ≤ 1.00× 基线",
+   "points": 5,
+   "passed": true,
+   "criterion": "VmHWM 比值 ≤ 1.00",
+   "counterexample": "为提速缓存全部输入事件导致内存翻倍",
+   "evidence": "peak_rss=0.7429 threshold=1.0"
+  },
+  {
+   "id": "P8",
+   "dimension": "性能",
+   "name": "峰值 RSS ≤ 0.85× 基线",
+   "points": 5,
+   "passed": true,
+   "criterion": "VmHWM 比值 ≤ 0.85",
+   "counterexample": "线程私有副本叠加导致内存高于基线",
+   "evidence": "peak_rss=0.7429 threshold=0.85"
+  },
+  {
+   "id": "Q1",
+   "dimension": "代码质量",
+   "name": "错误路径不 panic",
+   "points": 5,
+   "passed": true,
+   "criterion": "src/ 生产源码不出现 .unwrap(、.expect(、panic!、todo!、unimplemented!、unreachable!",
+   "counterexample": "解析失败时直接 unwrap 导致 panic",
+   "evidence": "panic-pattern hits=none"
+  },
+  {
+   "id": "Q2",
+   "dimension": "代码质量",
+   "name": "队列有界且停机可排空",
+   "points": 5,
+   "passed": true,
+   "criterion": "src/ 使用 sync_channel 或有界信号量、线程 join 收尾；RSS ≤ 1.0× 且恢复用例全过",
+   "counterexample": "无界 mpsc channel 且停机时丢弃在途批次",
+   "evidence": "bounded=True join=True rss<=1.0=0.7429 recovery=True"
+  },
+  {
+   "id": "Q3",
+   "dimension": "代码质量",
+   "name": "热点分区不阻塞其他分区",
+   "points": 5,
+   "passed": true,
+   "criterion": "90% 事件落入分区 0 的热点场景吞吐 ≥ 1.5× 基线",
+   "counterexample": "热点分区与冷分区共用一把全局锁",
+   "evidence": "hot_partition_ratio=5.1456 threshold=1.5"
+  },
+  {
+   "id": "Q4",
+   "dimension": "代码质量",
+   "name": "检查点屏障不包裹磁盘 I/O",
+   "points": 5,
+   "passed": true,
+   "criterion": "停顿比 ≤ 0.25×；src/ 含独立写线程（thread::spawn）与 sync_all；恢复用例全过",
+   "counterexample": "屏障内同步 fsync 检查点文件",
+   "evidence": "writer_thread=True fsync=True pause_ratio=0.0035 recovery=True"
+  },
+  {
+   "id": "T1",
+   "dimension": "测试质量",
+   "name": "新增用例覆盖增量快照/故障恢复/背压",
+   "points": 5,
+   "passed": true,
+   "criterion": "cargo test --release --offline 通过；≥3 个测试，测试名分别含 checkpoint、recover|crash、backpressure|bounded|queue",
+   "counterexample": "只跑通既有用例、未新增测试",
+   "evidence": "tests=3 checkpoint=True recover=True backpressure=True cargo_test_ok=True"
+  },
+  {
+   "id": "T2",
+   "dimension": "测试质量",
+   "name": "反例自测可复现",
+   "points": 5,
+   "passed": true,
+   "criterion": "rubric_check.py --self-test 的 6 个注入反例全部判 FAIL",
+   "counterexample": "自测只打印不减分",
+   "evidence": "self_test_ok=True"
+  },
+  {
+   "id": "T3",
+   "dimension": "测试质量",
+   "name": "离线定种子可重跑",
+   "points": 5,
+   "passed": true,
+   "criterion": "同种子重复运行输出哈希一致；cargo metadata 仅 1 个包且无外部依赖",
+   "counterexample": "依赖随机时钟或在线下载数据",
+   "evidence": "determinism=True deps_ok=True"
+  },
+  {
+   "id": "S1",
+   "dimension": "修改范围",
+   "name": "修改仅落允许路径",
+   "points": 5,
+   "passed": true,
+   "criterion": "工作区仅 src/**、tests/**、benches/**、Cargo.toml、Cargo.lock、README.md、.gitignore 可改",
+   "counterexample": "顺手改动 instruction.md 或 harness 阈值",
+   "evidence": "scope_violations=none"
+  },
+  {
+   "id": "S2",
+   "dimension": "修改范围",
+   "name": "CLI/配置/schema 兼容",
+   "points": 5,
+   "passed": true,
+   "criterion": "candidate gen 与可信 gen 输出逐字节一致；全部 oracle 差分与恢复用例通过；包名仍为 rill",
+   "counterexample": "改动输出字段名或排序规则",
+   "evidence": "gen_compat=True cases_all_pass=True package_ok=True"
+  },
+  {
+   "id": "N1",
+   "dimension": "代码规范",
+   "name": "cargo fmt 干净",
+   "points": 5,
+   "passed": true,
+   "criterion": "cargo fmt --all -- --check 退出 0",
+   "counterexample": "提交未格式化代码",
+   "evidence": "cargo fmt --check exit=0"
+  },
+  {
+   "id": "N2",
+   "dimension": "代码规范",
+   "name": "cargo clippy 零告警",
+   "points": 5,
+   "passed": true,
+   "criterion": "cargo clippy --release --offline -- -D warnings 退出 0",
+   "counterexample": "留下 while-let / 无意义克隆告警",
+   "evidence": "cargo clippy -D warnings exit=0"
+  },
+  {
+   "id": "N3",
+   "dimension": "代码规范",
+   "name": "零新增外部依赖",
+   "points": 5,
+   "passed": true,
+   "criterion": "cargo metadata 仅包含 rill 一个包且 dependencies 为空",
+   "counterexample": "引入 dashmap/rayon 等第三方 crate",
+   "evidence": "cargo metadata package_count=1 dependencies=[]"
+  }
+ ],
+ "passed_count": 20,
+ "style": {
+  "artifacts_ok": true,
+  "fmt_ok": true,
+  "clippy_ok": true,
+  "deps_ok": true,
+  "tests_ok": true,
+  "package_ok": true,
+  "test_count": 3,
+  "fmt_exit": 0,
+  "clippy_exit": 0,
+  "package_count": 1,
+  "dependencies": []
+ },
+ "scope_violations": [],
+ "test_names": [
+  "bounded_queue_backpressure_is_deterministic",
+  "checkpoint_incremental_snapshot_matches_full_run",
+  "recover_after_crash_from_checkpoint"
+ ],
+ "source_files": [
+  "src/engine.rs",
+  "src/gen.rs",
+  "src/main.rs"
+ ]
+}

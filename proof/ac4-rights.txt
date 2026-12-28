@@ -1,0 +1,36 @@
+AC4 - Sources and authorization evidence
+========================================
+
+Files inspected: SOURCES.csv, RIGHTS.md, LICENSE, THIRD_PARTY_NOTICES.md.
+
+1. Provenance of task material
+   - Rill baseline engine, generator, CLI: original code written for this task
+     (2026-12-28), licensed MIT; see environment/src/*.rs and LICENSE.
+   - Independent Python oracle, verifier scripts, rubric, instruction, task.toml:
+     original code/text written for this task, licensed MIT.
+   - Reference solution (engine + 3 integration tests): original code written for
+     this task, licensed MIT.
+   - Synthetic input streams: deterministic splitmix64 generator from fixed seeds
+     (424242, 424243, case seeds 1-100 and 501-506). No real production data, no
+     personal data, no credentials, no customer records.
+   - Model attempt: independent DeepSeek V4.1 Flash run on a copy of the baseline;
+     prompt, transcript, patch and judged results are stored under attempts/deepseek.
+
+2. Third-party components (tooling only, not copied into this repository)
+   - rust:1.85-bookworm official Docker image; Rust toolchain MIT OR Apache-2.0;
+     Debian bookworm userland under DFSG licenses; Python 3.11 under PSF-2.0.
+   - Canonical license links and per-item evidence are recorded in SOURCES.csv and
+     THIRD_PARTY_NOTICES.md. No upstream source file is redistributed here.
+
+3. Authorization statement (RIGHTS.md)
+   - Material is intended for AI model training, evaluation, adaptation and
+     redistribution, including commercial use, under MIT.
+   - No live secrets, real people or third-party proprietary content are present.
+
+4. Secret/hygiene scan
+   - Verified no platform API credentials, GitHub tokens, authorization header
+     values, private key blocks or account secrets appear in the deliverable tree
+     (see proof/hygiene.txt).
+
+Result: PASS - sources traceable, licenses stated, synthetic data only,
+authorization for AI training/evaluation/adaptation/redistribution stated.

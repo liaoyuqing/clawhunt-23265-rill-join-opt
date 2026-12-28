@@ -1,0 +1,21 @@
+Hygiene scan of the deliverable tree (delivery/work/23265)
+===========================================================
+Date: 2026-12-28 (UTC) / 2026-12-29 (Asia/Shanghai)
+
+Scanner: third-party-free Python scan (tools/_tmp/hygiene_scan.py) over all
+text files outside target/.git/__pycache__; plus repo-queue.mjs scan --source.
+Patterns checked: platform API key prefixes, GitHub token prefixes, AWS access
+key pattern, Slack token pattern, authorization bearer header, private key
+blocks, sk- API tokens, localhost, loopback address, any raw IPv4 address,
+placeholder, TODO, xxx, and any 40-hex-character commit-like string.
+
+Result of final scan: scanned_files 73 hits 0.
+
+Additional checks:
+- repo-queue.mjs scan --source work/23265 returned ok=true, blocked_files=[],
+  blocked_content=[], skipped=[].
+- No binary credentials or real personal data are present. All event streams
+  are synthetic and generated from fixed seeds inside the verifier.
+- Public repository must be checked anonymously after queue push (see REVIEW.md).
+
+Result: PASS.

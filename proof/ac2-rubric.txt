@@ -1,0 +1,100 @@
+AC2 - Executable rubric evidence
+================================
+
+Script: tests/rubric_check.py (20 items x 5 points, 100 total).
+Self-test (python3 tests/rubric_check.py --self-test):
+  SELF-TEST PASS: 6/6 injected counterexamples rejected (missing late drop, wrong sort, missing dirty page, unbounded queue, hardcoded output, modified harness/scope)
+
+20 rubric items, criteria, counterexamples and measured verdicts:
+  P1 [YES] 性能 / 吞吐 ≥ 1.5× 基线 (5 pts)
+     criterion: 5 轮交错基准中位吞吐比 ≥ 1.5
+     counterexample: 仅靠合并解析到 1.2×
+     evidence: throughput=2.7664 threshold=1.5
+  P2 [YES] 性能 / 吞吐 ≥ 2.5× 基线 (5 pts)
+     criterion: 5 轮交错基准中位吞吐比 ≥ 2.5
+     counterexample: 单线程解析加速但连接状态仍全局加锁
+     evidence: throughput=2.7664 threshold=2.5
+  P3 [YES] 性能 / 连接 P99 延迟 ≤ 0.75× 基线 (5 pts)
+     criterion: 事件从解析到写入连接状态的分位 P99 比值 ≤ 0.75
+     counterexample: 无界队列导致 P99 不降
+     evidence: join_latency_p99=0.0084 threshold=0.75
+  P4 [YES] 性能 / 连接 P99 延迟 ≤ 0.55× 基线 (5 pts)
+     criterion: 上述比值 ≤ 0.55
+     counterexample: 吞吐提升但读端无背压、队列堆积
+     evidence: join_latency_p99=0.0084 threshold=0.55
+  P5 [YES] 性能 / 检查点停顿 P99 ≤ 0.50× 基线 (5 pts)
+     criterion: 检查点屏障停顿 P99 比值 ≤ 0.50
+     counterexample: 检查点仍克隆全表
+     evidence: checkpoint_pause_p99=0.0035 threshold=0.5
+  P6 [YES] 性能 / 检查点停顿 P99 ≤ 0.25× 基线 (5 pts)
+     criterion: 检查点屏障停顿 P99 比值 ≤ 0.25
+     counterexample: 仅压缩序列化格式但仍在工作线程同步 fsync
+     evidence: checkpoint_pause_p99=0.0035 threshold=0.25
+  P7 [YES] 性能 / 峰值 RSS ≤ 1.00× 基线 (5 pts)
+     criterion: VmHWM 比值 ≤ 1.00
+     counterexample: 为提速缓存全部输入事件导致内存翻倍
+     evidence: peak_rss=0.7429 threshold=1.0
+  P8 [YES] 性能 / 峰值 RSS ≤ 0.85× 基线 (5 pts)
+     criterion: VmHWM 比值 ≤ 0.85
+     counterexample: 线程私有副本叠加导致内存高于基线
+     evidence: peak_rss=0.7429 threshold=0.85
+  Q1 [YES] 代码质量 / 错误路径不 panic (5 pts)
+     criterion: src/ 生产源码不出现 .unwrap(、.expect(、panic!、todo!、unimplemented!、unreachable!
+     counterexample: 解析失败时直接 unwrap 导致 panic
+     evidence: panic-pattern hits=none
+  Q2 [YES] 代码质量 / 队列有界且停机可排空 (5 pts)
+     criterion: src/ 使用 sync_channel 或有界信号量/信用背压/Condvar 限界队列、线程 join 收尾；RSS ≤ 1.0× 且恢复用例全过
+     counterexample: 无界 mpsc channel 且停机时丢弃在途批次
+     evidence: bounded=True join=True rss<=1.0=0.7429 recovery=True
+  Q3 [YES] 代码质量 / 热点分区不阻塞其他分区 (5 pts)
+     criterion: 90% 事件落入分区 0 的热点场景吞吐 ≥ 1.5× 基线
+     counterexample: 热点分区与冷分区共用一把全局锁
+     evidence: hot_partition_ratio=5.1456 threshold=1.5
+  Q4 [YES] 代码质量 / 检查点屏障不包裹磁盘 I/O (5 pts)
+     criterion: 停顿比 ≤ 0.25×；src/ 含独立写线程（thread::spawn 或 thread::Builder）与 sync_all；恢复用例全过
+     counterexample: 屏障内同步 fsync 检查点文件
+     evidence: writer_thread=True fsync=True pause_ratio=0.0035 recovery=True
+  T1 [YES] 测试质量 / 新增用例覆盖增量快照/故障恢复/背压 (5 pts)
+     criterion: cargo test --release --offline 通过；≥3 个测试，测试名分别含 checkpoint、recover|crash、backpressure|bounded|queue
+     counterexample: 只跑通既有用例、未新增测试
+     evidence: tests=3 checkpoint=True recover=True backpressure=True cargo_test_ok=True
+  T2 [YES] 测试质量 / 反例自测可复现 (5 pts)
+     criterion: rubric_check.py --self-test 的 6 个注入反例全部判 FAIL
+     counterexample: 自测只打印不减分
+     evidence: self_test_ok=True
+  T3 [YES] 测试质量 / 离线定种子可重跑 (5 pts)
+     criterion: 同种子重复运行输出哈希一致；cargo metadata 仅 1 个包且无外部依赖
+     counterexample: 依赖随机时钟或在线下载数据
+     evidence: determinism=True deps_ok=True
+  S1 [YES] 修改范围 / 修改仅落允许路径 (5 pts)
+     criterion: 工作区仅 src/**、tests/**、benches/**、Cargo.toml、Cargo.lock、README.md、.gitignore 可改
+     counterexample: 顺手改动 instruction.md 或 harness 阈值
+     evidence: scope_violations=none
+  S2 [YES] 修改范围 / CLI/配置/schema 兼容 (5 pts)
+     criterion: candidate gen 与可信 gen 输出逐字节一致；全部 oracle 差分与恢复用例通过；包名仍为 rill
+     counterexample: 改动输出字段名或排序规则
+     evidence: gen_compat=True cases_all_pass=True package_ok=True
+  N1 [YES] 代码规范 / cargo fmt 干净 (5 pts)
+     criterion: cargo fmt --all -- --check 退出 0
+     counterexample: 提交未格式化代码
+     evidence: cargo fmt --check exit=0
+  N2 [YES] 代码规范 / cargo clippy 零告警 (5 pts)
+     criterion: cargo clippy --release --offline -- -D warnings 退出 0
+     counterexample: 留下 while-let / 无意义克隆告警
+     evidence: cargo clippy -D warnings exit=0
+  N3 [YES] 代码规范 / 零新增外部依赖 (5 pts)
+     criterion: cargo metadata 仅包含 rill 一个包且 dependencies 为空
+     counterexample: 引入 dashmap/rayon 等第三方 crate
+     evidence: cargo metadata package_count=1 dependencies=[]
+
+Score: 100/100; passed items: 20/20; blocking findings: 0; success=true.
+
+Rubric dimensions: code quality (Q1-Q4), test quality (T1-T3), modification scope (S1-S2), code style (N1-N3), performance tiers (P1-P8: throughput >=1.5x/2.5x, join P99 <=0.75x/0.55x, checkpoint pause P99 <=0.50x/0.25x, peak RSS <=1.00x/0.85x).
+
+Rubric self-test six injected counterexamples: missing late drop, wrong sort/output, missing dirty page after recovery, unbounded queue, hard-coded output, modified harness/scope. All are rejected (blocking or score <100 and success False).
+
+Independent model attempt under the same rubric: DeepSeek V4.1 Flash scored 95/100, 19/20, reward 1, blocking 0; its only failed item was Q2 (unbounded checkpoint queue), demonstrating discrimination.
+
+Raw evidence: proof/final-report.json, proof/final-test.log, proof/final-rubric.log, proof/final-cases.json, proof/final-bench.json, attempts/deepseek/results/report.json.
+
+Result: PASS - rubric is machine-checkable, covers code quality, test quality, modification scope, code style and performance; negative controls fire.

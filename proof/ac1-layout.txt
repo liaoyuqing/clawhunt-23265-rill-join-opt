@@ -1,0 +1,99 @@
+AC1 - Complete Harbor Performance Optimization task: layout and evidence
+=========================================================================
+
+Task package root: repository root. Files (relative path, bytes):
+  LICENSE  1064
+  README.md  5771
+  REQUIREMENT.md  2939
+  RIGHTS.md  2183
+  SOURCES.csv  2304
+  THIRD_PARTY_NOTICES.md  1164
+  attempts/deepseek/completion-message.md  1817
+  attempts/deepseek/git-status.txt  298
+  attempts/deepseek/instruction.md  8667
+  attempts/deepseek/model-report.md  11700
+  attempts/deepseek/patch.diff  171960
+  attempts/deepseek/prompt.md  3610
+  attempts/deepseek/results/bench.json  11566
+  attempts/deepseek/results/cases.json  53390
+  attempts/deepseek/results/report.json  7726
+  attempts/deepseek/results/reward-summary-first-run.txt  33
+  attempts/deepseek/results/reward-summary.txt  86
+  attempts/deepseek/results/reward.txt  2
+  attempts/deepseek/results/rubric.log  1205
+  attempts/deepseek/results/test.log  3263
+  attempts/deepseek/verdict.md  3465
+  attempts/deepseek/workspace/Cargo.lock  148
+  attempts/deepseek/workspace/Cargo.toml  229
+  attempts/deepseek/workspace/README.md  2504
+  attempts/deepseek/workspace/src/checkpoint.rs  17820
+  attempts/deepseek/workspace/src/engine.rs  8041
+  attempts/deepseek/workspace/src/event.rs  5529
+  attempts/deepseek/workspace/src/gen.rs  6020
+  attempts/deepseek/workspace/src/main.rs  2872
+  attempts/deepseek/workspace/src/output.rs  2058
+  attempts/deepseek/workspace/src/state.rs  10704
+  attempts/deepseek/workspace/tests/engine_tests.rs  14650
+  environment/.gitignore  8
+  environment/Cargo.lock  148
+  environment/Cargo.toml  229
+  environment/Dockerfile  775
+  environment/README.md  1019
+  environment/src/engine.rs  22123
+  environment/src/gen.rs  6020
+  environment/src/main.rs  2822
+  instruction.md  8667
+  proof/ac1-layout.txt  4327
+  proof/ac2-rubric.txt  6424
+  proof/ac3-attempt.txt  2094
+  proof/ac4-rights.txt  1995
+  proof/final-bench.json  11586
+  proof/final-cases.json  53520
+  proof/final-console.log  3254
+  proof/final-report-first-pass.json  7344
+  proof/final-report.json  7398
+  proof/final-reward-summary.txt  34
+  proof/final-reward.txt  2
+  proof/final-rubric.log  1211
+  proof/final-solve.log  772
+  proof/final-summary.md  1828
+  proof/final-test.log  3240
+  session-id.txt  36
+  solution/ref/engine.rs  32740
+  solution/ref/tests/engine_tests.rs  5171
+  solution/solve.sh  592
+  task.toml  463
+  tests/baseline_env/.gitignore  8
+  tests/baseline_env/Cargo.lock  148
+  tests/baseline_env/Cargo.toml  229
+  tests/baseline_env/README.md  1019
+  tests/baseline_env/src/engine.rs  22123
+  tests/baseline_env/src/gen.rs  6020
+  tests/baseline_env/src/main.rs  2822
+  tests/bench.py  15923
+  tests/oracle.py  5176
+  tests/rubric_check.py  22666
+  tests/run_cases.py  19419
+  tests/test.sh  2927
+
+Checklist:
+1. Task statement: instruction.md defines Rill semantics, CLI, metrics, crash hook, performance targets, rubric summary and blocking criteria.
+2. Environment: environment/Dockerfile builds rust:1.85-bookworm with rustfmt+clippy, creates non-root user rill, copies the zero-dependency baseline crate to /app, commits baseline git revision, runs cargo build/test/fmt check/clippy at image build.
+3. Baseline crate: Cargo.toml (no dependencies), src/main.rs (CLI), src/gen.rs (deterministic splitmix64 generator), src/engine.rs (naive single worker, global mutex, per-field JSON scan, full-state synchronous checkpoints, unbounded reader queue).
+4. Reference solution: solution/solve.sh installs solution/ref/engine.rs + tests/engine_tests.rs. Engine: partition workers, 16 key shards per window, bounded credit channels, BTreeMap window closing, incremental dirty-key checkpoint frames, background writer with fsync + atomic manifest, replay/truncate recovery, crash hook.
+5. Rubric: tests/rubric_check.py has 20 yes/no items x 5 points (8 performance tiers, 4 code quality, 3 test quality, 2 modification scope, 3 code style) with criteria and counterexamples; --self-test injects 6 counterexamples.
+6. Blocking criteria: instruction.md and rubric_check.py enforce oracle mismatch, recovery mismatch, non-determinism, harness/spec/threshold/seed tampering, hard-coded output, skipped events, clock/VmHWM tampering, runtime network, build failure/timeout.
+7. Verifier: tests/test.sh builds candidate + trusted baseline, runs run_cases.py (100 scaled oracle cases, 11 edge cases, generator compatibility, determinism, 6 crash-recovery configs), bench.py (3M events, 2 warmups + 5 alternating measured rounds, hot-partition scenario), rubric_check.py; writes reward 1/0.
+
+Run of record (proof/final-test.log; container 4 CPUs / 4096 MB):
+  cases 100/100 edge 11/11 recovery 6/6 gen_compat=True determinism=True blocking=0
+  [bench] hot-partition scenario events=600000
+  [bench] ratios={"throughput": 2.7664, "join_latency_p99": 0.0084, "checkpoint_pause_p99": 0.0035, "peak_rss": 0.7429}
+  [bench] hot_ratio=5.1456 blocking=0
+  BLOCKING 0: 
+  SCORE 100/100 PASS_ITEMS 20/20 SUCCESS True
+  [verify] REWARD=1 score=100 blocking=0 success=True
+
+Raw evidence: proof/final-test.log, final-report.json, final-cases.json, final-bench.json, final-reward.txt, final-summary.md, final-rubric.log, final-solve.log, final-console.log.
+
+Result: PASS - task, environment, reference solution, rubric, blocking criteria and executable verifier are present and exercised end to end. Reference run: score 100/100, 20/20 items, reward 1, blocking 0.
