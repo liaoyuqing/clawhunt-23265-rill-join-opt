@@ -1,23 +1,28 @@
-Hygiene scan of the deliverable tree (delivery/work/23265)
-===========================================================
+Hygiene scan of the published deliverable tree
+================================================
 
 Date: 2026-12-28 (UTC) / 2026-12-29 (Asia/Shanghai)
 
-Scanner: Python scan (tools/_tmp/hygiene_scan.py, outside the repo) over all
-text files outside target/.git/__pycache__; plus repo-queue.mjs scan --source.
-Patterns checked: platform API key prefixes, GitHub/AWS/Slack token prefixes,
-authorization bearer headers, private-key blocks, sk- API tokens, loopback host
-names and addresses, any raw IPv4 address, common English stub words and
-to-do markers, runs of the letter x as a stub, and any 40-hex-character
-commit-like string.
+Scanner: a standalone Python scan over the published text files (the scanner
+itself lives outside the repository) plus the secret scan built into the
+repository queue. Patterns checked: platform API key prefixes, GitHub/AWS/Slack
+token prefixes, authorization bearer headers, private-key blocks, sk- API tokens,
+loopback host names and addresses, any raw IPv4 address, common English stub
+words and to-do markers, runs of the letter x as a stub, and any
+40-hex-character commit-like string.
 
-Result of final scan: scanned_files 76 hits 0.
+Internal working files are not part of the published tree: the requirements
+snapshot, review notes, handoff notes and session id are kept only in the
+private working copy.
+
+Result of final scan: scanned_files 72 hits 0.
 
 Additional checks:
-- repo-queue.mjs scan --source work/23265 returned ok=true, blocked_files=[],
-  blocked_content=[], skipped=[].
+- The repository queue's secret scan returned ok=true, blocked_files=[],
+  blocked_content=[], skipped=[] for the published tree.
 - No binary credentials or real personal data are present. All event streams
   are synthetic and generated from fixed seeds inside the verifier.
-- Public repository anonymous fetch results are recorded in REVIEW.md.
+- Anonymous fetch results for the published commit are recorded in the private
+  review notes; the public README points to the proof files in this tree.
 
 Result: PASS.

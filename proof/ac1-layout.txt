@@ -1,10 +1,9 @@
 AC1 - Complete Harbor Performance Optimization task: layout and evidence
 =========================================================================
 
-Task package root: repository root. Files (relative path, bytes):
+Task package root: repository root. Published files (relative path, bytes):
   LICENSE  1064
   README.md  5771
-  REQUIREMENT.md  2939
   RIGHTS.md  2183
   SOURCES.csv  2304
   THIRD_PARTY_NOTICES.md  1164
@@ -13,7 +12,7 @@ Task package root: repository root. Files (relative path, bytes):
   attempts/deepseek/instruction.md  8667
   attempts/deepseek/model-report.md  11700
   attempts/deepseek/patch.diff  171960
-  attempts/deepseek/prompt.md  3610
+  attempts/deepseek/prompt.md  3420
   attempts/deepseek/results/bench.json  11566
   attempts/deepseek/results/cases.json  53390
   attempts/deepseek/results/report.json  7726
@@ -22,7 +21,7 @@ Task package root: repository root. Files (relative path, bytes):
   attempts/deepseek/results/reward.txt  2
   attempts/deepseek/results/rubric.log  1205
   attempts/deepseek/results/test.log  3263
-  attempts/deepseek/verdict.md  3465
+  attempts/deepseek/verdict.md  3463
   attempts/deepseek/workspace/Cargo.lock  148
   attempts/deepseek/workspace/Cargo.toml  229
   attempts/deepseek/workspace/README.md  2504
@@ -43,8 +42,8 @@ Task package root: repository root. Files (relative path, bytes):
   environment/src/gen.rs  6020
   environment/src/main.rs  2822
   instruction.md  8667
-  proof/ac1-layout.txt  4327
-  proof/ac2-rubric.txt  6424
+  proof/ac1-layout.txt  5464
+  proof/ac2-rubric.txt  6719
   proof/ac3-attempt.txt  2094
   proof/ac4-rights.txt  1995
   proof/final-bench.json  11586
@@ -58,7 +57,7 @@ Task package root: repository root. Files (relative path, bytes):
   proof/final-solve.log  772
   proof/final-summary.md  1828
   proof/final-test.log  3240
-  session-id.txt  36
+  proof/hygiene.txt  1325
   solution/ref/engine.rs  32740
   solution/ref/tests/engine_tests.rs  5171
   solution/solve.sh  592
