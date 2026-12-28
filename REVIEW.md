@@ -44,7 +44,7 @@
 3. 最终 rubric 脚本（放宽 Q2 有界标记与 Q4 `thread::Builder` 检测后）对同一 cases/bench 复判参考解：`SCORE 100/100 PASS_ITEMS 20/20 SUCCESS True`，`rubric_exit=0`（`proof/final-rubric.log`）。
 4. Rubric 反例自测：`python rubric_check.py --self-test` → `SELF-TEST PASS: 6/6 ...`，EXIT 0。
 5. 试做判分（同一验证器，工作区副本挂载 `/app`）：`cases 100/100 edge 11/11 recovery 6/6 gen_compat=True determinism=True blocking=0`；ratios 6.3377/0.0/0.0023/0.6645；hot 6.4182；修正 rubric 后 `SCORE 95/100 PASS_ITEMS 19/20 SUCCESS True`、reward 1（`attempts/deepseek/results/`）。
-6. 卫生扫描：`scanned_files 73 hits 0`（平台凭据前缀/token/bearer/私钥/localhost/回环/裸 IPv4/placeholder/TODO/xxx/40 位 hex 均 0）；`repo-queue.mjs scan --source` → `ok=true, blocked_files=[], blocked_content=[]`。
+6. 卫生扫描：`scanned_files 76 hits 0`（平台凭据前缀、GitHub token、bearer 头、私钥块、本机回环地址、裸 IPv4、常见英文占位词、待办标记、连续 x 字词与 40 位十六进制串均 0）；`repo-queue.mjs scan --source` → `ok=true, blocked_files=[], blocked_content=[]`。
 7. 仓库匿名复核（第二次推送后，无令牌 raw GET，重试机制 3 次）：`README.md` HTTP 200（5771 bytes）、`REVIEW.md` HTTP 200（10590 bytes）、`HANDOFF.md` HTTP 200（5254 bytes）、`proof/final-test.log` HTTP 200（3240 bytes）、`attempts/deepseek/verdict.md` HTTP 200（3465 bytes）、`tests/rubric_check.py` HTTP 200（22666 bytes）、`solution/ref/engine.rs` HTTP 200（32740 bytes）；`instruction.md` 前次 200（8667 bytes）。此前 README 的一次 503 重试后已 200。
 
 ## 5. assets[] 与仓库 URL（匿名访问实测）
