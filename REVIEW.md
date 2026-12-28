@@ -9,7 +9,8 @@
 - assets：`tools/_tmp/23265-assets.json`，1 条：`{"kind":"github_repo","url":"https://github.com/liaoyuqing/clawhunt-23265-rill-join-opt","title":"Rill stream-join performance optimization Harbor task (task, environment, reference solution, verifier, rubric, model attempt, proof)"}`。
 - 仓库 URL：https://github.com/liaoyuqing/clawhunt-23265-rill-join-opt （public，main）。
 - 首次推送：队列请求 `rq-my7omubf-e4dcfu`，`push_method=push`，`created=true`，`anon_ok=true`，commit 短 sha `63426f49`。
-- 之后仅通过 `repo-queue.mjs enqueue` 补推本 REVIEW/HANDOFF 与 URL/证据更新；最终远端 HEAD 以队列回执为准。
+- 第二次推送：队列请求 `rq-my7p1nbx-5tolib`，`push_method=push`，`created=false`，`anon_ok=true`，commit 短 sha `7a4c7239`（加入本 REVIEW.md 与 HANDOFF.md）。
+- 之后的唯一补推用于把本 REVIEW 的匿名复核结果写回仓库；最终远端 HEAD 以最后一次队列回执为准。
 
 ## 2. AC × 提案承诺 × 实际产物 × 证据
 
@@ -44,12 +45,12 @@
 4. Rubric 反例自测：`python rubric_check.py --self-test` → `SELF-TEST PASS: 6/6 ...`，EXIT 0。
 5. 试做判分（同一验证器，工作区副本挂载 `/app`）：`cases 100/100 edge 11/11 recovery 6/6 gen_compat=True determinism=True blocking=0`；ratios 6.3377/0.0/0.0023/0.6645；hot 6.4182；修正 rubric 后 `SCORE 95/100 PASS_ITEMS 19/20 SUCCESS True`、reward 1（`attempts/deepseek/results/`）。
 6. 卫生扫描：`scanned_files 73 hits 0`（平台凭据前缀/token/bearer/私钥/localhost/回环/裸 IPv4/placeholder/TODO/xxx/40 位 hex 均 0）；`repo-queue.mjs scan --source` → `ok=true, blocked_files=[], blocked_content=[]`。
-7. 仓库匿名复核：首次推送队列回执 `anon_ok=true`；随后匿名 GET `instruction.md` HTTP 200（8667 bytes）、`tests/rubric_check.py` HTTP 200（22666 bytes）、`proof/final-test.log` HTTP 200（3240 bytes）；README.md 一次 503（CDN 抖动）后重试结果见补推后复核。
+7. 仓库匿名复核（第二次推送后，无令牌 raw GET，重试机制 3 次）：`README.md` HTTP 200（5771 bytes）、`REVIEW.md` HTTP 200（10590 bytes）、`HANDOFF.md` HTTP 200（5254 bytes）、`proof/final-test.log` HTTP 200（3240 bytes）、`attempts/deepseek/verdict.md` HTTP 200（3465 bytes）、`tests/rubric_check.py` HTTP 200（22666 bytes）、`solution/ref/engine.rs` HTTP 200（32740 bytes）；`instruction.md` 前次 200（8667 bytes）。此前 README 的一次 503 重试后已 200。
 
 ## 5. assets[] 与仓库 URL（匿名访问实测）
 
 - assets 见第 1 节；仓库 `https://github.com/liaoyuqing/clawhunt-23265-rill-join-opt` 公开。
-- 匿名复核（无令牌 raw GET）：`instruction.md` 200、`tests/rubric_check.py` 200、`proof/final-test.log` 200；`README.md` 首次 503，重试为 200（见 HANDOFF）。
+- 匿名复核（无令牌 raw GET，第二次推送后）：`README.md` 200、`REVIEW.md` 200、`HANDOFF.md` 200、`proof/final-test.log` 200、`attempts/deepseek/verdict.md` 200、`tests/rubric_check.py` 200、`solution/ref/engine.rs` 200；详见第 4.7 节。
 - 队列 `anon_ok=true` 与 `repo_url` 已写入正文与 assets；无 PR。
 
 ## 6. solution draft 结果
